@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INVESTOMETER</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #0a0e27;
+            --darker-bg: #050811;
+            --panel-bg: #141b2d;
+            --accent-green: #00ff88;
+            --accent-red: #ff4444;
+            --accent-blue: #4488ff;
+            --accent-gold: #ffd700;
+            --accent-orange: #ff8844;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b8c8;
+            --border-color: #2a3441;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--panel-bg) 100%);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .date {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .metrics-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--panel-bg);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .metric-value.positive {
+            color: var(--accent-green);
+        }
+
+        .metric-value.negative {
+            color: var(--accent-red);
+        }
+
+        .portfolio-section {
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem;
+            max-width: 1800px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .portfolio-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .portfolio-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .portfolio-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .portfolio-stat {
+            background: var(--darker-bg);
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .portfolio-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .portfolio-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .portfolio-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .portfolio-table thead {
+            background: var(--darker-bg);
+        }
+
+        .portfolio-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--accent-gold);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .portfolio-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .portfolio-table tbody tr:hover {
+            background: var(--darker-bg);
+        }
+
+        .portfolio-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .ticker-cell {
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-size: 1rem;
+        }
+
+        .name-cell {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .sector-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--darker-bg);
+            color: var(--text-primary);
+        }
+
+        .number-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            min-height: 400px;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .chart-container {
+            height: 200px;
+            background: var(--darker-bg);
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .news-feed {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .news-item {
+            padding: 0.75rem;
+            border-left: 3px solid var(--accent-orange);
+            margin-bottom: 0.75rem;
+            background: var(--darker-bg);
+            border-radius: 4px;
+        }
+
+        .news-item.breaking {
+            border-left-color: var(--accent-red);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .news-headline {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .news-impact {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .stock-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .stock-item {
+            display: grid;
+            grid-template-columns: 80px 1fr 100px 80px 80px;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .stock-item:hover {
+            background: var(--darker-bg);
+        }
+
+        .stock-ticker {
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .stock-price {
+            text-align: right;
+        }
+
+        .stock-change {
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .stock-change.positive {
+            color: var(--accent-green);
+        }
+
+        .stock-change.negative {
+            color: var(--accent-red);
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: var(--accent-green);
+            color: var(--darker-bg);
+        }
+
+        .btn-primary:hover {
+            background: #00cc6a;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #cc3333;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .log {
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .log-entry {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .log-entry.year {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--darker-bg);
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+
+        .achievement.unlocked {
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        .achievement.locked {
+            opacity: 0.5;
+        }
+
+        .achievement-icon {
+            font-size: 1.5rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--panel-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--darker-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .form-group select {
+            font-family: 'Courier New', monospace;
+        }
+
+        #stockSearchInput {
+            font-size: 1rem;
+        }
+
+        #stockSearchInput:focus {
+            outline: none;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+        }
+
+        .portfolio-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .portfolio-item {
+            background: var(--darker-bg);
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .portfolio-item-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .portfolio-item-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .sector-chart {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .portfolio-table {
+                font-size: 0.85rem;
+            }
+
+            .portfolio-table th,
+            .portfolio-table td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .portfolio-table {
+                font-size: 0.75rem;
+            }
+
+            .portfolio-table th,
+            .portfolio-table td {
+                padding: 0.5rem 0.25rem;
+            }
+
+            .portfolio-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>INVESTOMETER</h1>
+        <div class="date" id="currentDate">Friday, Jan. 23, 2026</div>
+    </div>
+
+    <div class="metrics-bar">
+        <div class="metric">
+            <div class="metric-label">Year</div>
+            <div class="metric-value" id="currentYear">1/50</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">Day</div>
+            <div class="metric-value" id="currentDay">1</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">Net Worth</div>
+            <div class="metric-value positive" id="netWorth">$1,000,000</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">S&P 500 Benchmark</div>
+            <div class="metric-value" id="sp500Value">$1,000,000</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">Liquidity</div>
+            <div class="metric-value" id="liquidity">$100,000</div>
+        </div>
+        <div class="metric">
+            <div class="metric-label">Performance vs S&P</div>
+            <div class="metric-value" id="performance">0.00%</div>
+        </div>
+    </div>
+
+    <!-- Dedicated Portfolio Section -->
+    <div class="portfolio-section" id="portfolioSection">
+        <div class="portfolio-header">
+            <h2>📊 Active Portfolio</h2>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                <span id="portfolioCount">0</span> positions
+            </div>
+        </div>
+        <div class="portfolio-stats" id="portfolioStats"></div>
+        <div style="overflow-x: auto;">
+            <table class="portfolio-table">
+                <thead>
+                    <tr>
+                        <th>Ticker</th>
+                        <th>Name</th>
+                        <th>Sector</th>
+                        <th>Shares</th>
+                        <th>Avg Price</th>
+                        <th>Current Price</th>
+                        <th>Value</th>
+                        <th>Gain/Loss</th>
+                        <th>% Change</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="portfolioTableBody">
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                            No positions yet. Buy some stocks to get started!
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Market Trends Panel -->
+        <div class="panel">
+            <div class="panel-title">Market Trends</div>
+            <div class="chart-container" id="marketChart">
+                <canvas id="trendsCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Sector Allocation Panel -->
+        <div class="panel">
+            <div class="panel-title">Sector Allocation</div>
+            <div class="sector-chart" id="sectorChart">Chart will appear here</div>
+            <div class="actions-grid">
+                <button class="btn btn-primary" onclick="openBuyModal()">Buy Assets</button>
+                <button class="btn btn-primary" onclick="openSellModal()">Sell Assets</button>
+                <button class="btn btn-primary" onclick="investCash()">Invest Cash</button>
+            </div>
+            <div class="stock-list" id="portfolioList"></div>
+        </div>
+
+        <!-- Global News Feed Panel -->
+        <div class="panel">
+            <div class="panel-title">Global News Feed</div>
+            <div class="news-feed" id="newsFeed"></div>
+        </div>
+
+        <!-- Player Actions Panel -->
+        <div class="panel">
+            <div class="panel-title">Player Actions</div>
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <button class="btn btn-primary" onclick="advanceDay()" style="flex: 1; font-size: 1rem; padding: 0.75rem;">
+                    ⏩ Advance Day
+                </button>
+                <button class="btn btn-primary" onclick="advanceWeek()" style="flex: 1; font-size: 1rem; padding: 0.75rem;">
+                    ⏩⏩ Advance Week
+                </button>
+                <button class="btn btn-primary" onclick="endYear()" style="flex: 1; font-size: 1rem; padding: 0.75rem;">
+                    ⏭️ End Year
+                </button>
+            </div>
+            <div class="actions-grid">
+                <button class="btn btn-primary" onclick="openBuyModal()">Buy Assets</button>
+                <button class="btn btn-danger" onclick="openSellModal()">Sell Assets</button>
+                <button class="btn btn-primary" onclick="investCash()">Invest Cash</button>
+                <button class="btn btn-primary" onclick="rebalancePortfolio()">Rebalance</button>
+                <button class="btn btn-primary" onclick="viewHoldings()">Holdings</button>
+                <button class="btn btn-primary" onclick="viewPerks()">Perks</button>
+            </div>
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                <label style="font-size: 0.85rem; color: var(--text-secondary);">Load Custom Stock CSV:</label>
+                <input type="file" id="csvFileInput" accept=".csv" style="margin-top: 0.5rem; width: 100%; padding: 0.5rem; background: var(--darker-bg); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);">
+            </div>
+        </div>
+
+        <!-- Simulation Log Panel -->
+        <div class="panel">
+            <div class="panel-title">Simulation Log</div>
+            <div class="log" id="simulationLog"></div>
+        </div>
+
+        <!-- Achievements Panel -->
+        <div class="panel">
+            <div class="panel-title">Achievements</div>
+            <div id="achievementsList"></div>
+        </div>
+    </div>
+
+    <!-- Buy Modal -->
+    <div class="modal" id="buyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Buy Assets</h2>
+                <button class="close-btn" onclick="closeBuyModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Search Stock (Type to filter)</label>
+                <input type="text" id="stockSearchInput" placeholder="Search by ticker or name..." style="width: 100%; padding: 0.75rem; background: var(--darker-bg); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary); font-size: 1rem; margin-bottom: 0.5rem;">
+            </div>
+            <div class="form-group">
+                <label>Select Stock</label>
+                <select id="buyStockSelect" size="10" style="max-height: 300px; overflow-y: auto;"></select>
+            </div>
+            <div class="form-group">
+                <label>Current Price</label>
+                <input type="text" id="buyStockPrice" readonly>
+            </div>
+            <div class="form-group">
+                <label>Amount to Invest ($)</label>
+                <input type="number" id="buyAmount" min="1" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>Shares</label>
+                <input type="text" id="buyShares" readonly>
+            </div>
+            <button class="btn btn-primary" onclick="executeBuy()" style="width: 100%;">Buy</button>
+        </div>
+    </div>
+
+    <!-- Sell Modal -->
+    <div class="modal" id="sellModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sell Assets</h2>
+                <button class="close-btn" onclick="closeSellModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Select Position</label>
+                <select id="sellStockSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>Current Price</label>
+                <input type="text" id="sellStockPrice" readonly>
+            </div>
+            <div class="form-group">
+                <label>Shares Owned</label>
+                <input type="text" id="sellSharesOwned" readonly>
+            </div>
+            <div class="form-group">
+                <label>Shares to Sell</label>
+                <input type="number" id="sellShares" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>Proceeds</label>
+                <input type="text" id="sellProceeds" readonly>
+            </div>
+            <button class="btn btn-danger" onclick="executeSell()" style="width: 100%;">Sell</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            year: 1,
+            day: 1,
+            maxYears: 50,
+            daysPerYear: 365,
+            netWorth: 1000000,
+            liquidity: 100000,
+            sp500Value: 1000000,
+            sp500StartValue: 1000000,
+            portfolio: {}, // {ticker: {shares, avgPrice, sector}}
+            stockPrices: {},
+            achievements: {
+                diversification: false,
+                beatSp500: false,
+                millionaire: false,
+                hodl: false,
+                firstRecession: false,
+                cryptoKing: false
+            },
+            perks: {
+                insiderTrading: false,
+                taxBreak: false,
+                dividendBoost: false,
+                volatilityReduction: false,
+                earlyWarning: false,
+                marketMaker: false
+            },
+            log: [],
+            marketTrends: [], // Store daily market data
+            currentEvent: null,
+            pendingEvent: null, // For early warning system
+            eventHistory: []
+        };
+
+        // Stock Database - will be populated from CSV
+        let stockDatabase = [
+            // Core stocks
+            {ticker: 'AAPL', name: 'Apple Inc.', sector: 'Tech', basePrice: 150, volatility: 0.25},
+            {ticker: 'MSFT', name: 'Microsoft Corporation', sector: 'Tech', basePrice: 350, volatility: 0.22},
+            {ticker: 'GOOGL', name: 'Alphabet Inc.', sector: 'Tech', basePrice: 140, volatility: 0.28},
+            {ticker: 'AMZN', name: 'Amazon.com Inc.', sector: 'Tech', basePrice: 130, volatility: 0.30},
+            {ticker: 'TSLA', name: 'Tesla Inc.', sector: 'Tech', basePrice: 200, volatility: 0.45},
+            {ticker: 'META', name: 'Meta Platforms Inc.', sector: 'Tech', basePrice: 300, volatility: 0.35},
+            {ticker: 'NVDA', name: 'NVIDIA Corporation', sector: 'Tech', basePrice: 400, volatility: 0.40},
+            {ticker: 'JPM', name: 'JPMorgan Chase & Co.', sector: 'Finance', basePrice: 150, volatility: 0.20},
+            {ticker: 'BAC', name: 'Bank of America Corp.', sector: 'Finance', basePrice: 35, volatility: 0.25},
+            {ticker: 'WMT', name: 'Walmart Inc.', sector: 'Retail', basePrice: 150, volatility: 0.15},
+            {ticker: 'JNJ', name: 'Johnson & Johnson', sector: 'Healthcare', basePrice: 160, volatility: 0.18},
+            {ticker: 'V', name: 'Visa Inc.', sector: 'Finance', basePrice: 250, volatility: 0.20},
+            {ticker: 'PG', name: 'Procter & Gamble Co.', sector: 'Consumer', basePrice: 150, volatility: 0.15},
+            {ticker: 'MA', name: 'Mastercard Inc.', sector: 'Finance', basePrice: 400, volatility: 0.22},
+            {ticker: 'DIS', name: 'Walt Disney Co.', sector: 'Media', basePrice: 100, volatility: 0.30},
+            {ticker: 'NFLX', name: 'Netflix Inc.', sector: 'Media', basePrice: 400, volatility: 0.35},
+            {ticker: 'AMD', name: 'Advanced Micro Devices', sector: 'Tech', basePrice: 100, volatility: 0.40},
+            {ticker: 'INTC', name: 'Intel Corporation', sector: 'Tech', basePrice: 40, volatility: 0.30},
+            {ticker: 'XOM', name: 'Exxon Mobil Corporation', sector: 'Energy', basePrice: 100, volatility: 0.25},
+            {ticker: 'CVX', name: 'Chevron Corporation', sector: 'Energy', basePrice: 150, volatility: 0.22},
+            // Meme stocks
+            {ticker: 'GME', name: 'GameStop Corp.', sector: 'Retail', basePrice: 20, volatility: 0.80},
+            {ticker: 'AMC', name: 'AMC Entertainment', sector: 'Media', basePrice: 10, volatility: 0.75},
+            {ticker: 'BBBY', name: 'Bed Bath & Beyond', sector: 'Retail', basePrice: 5, volatility: 0.90},
+            // Crypto proxies
+            {ticker: 'BTC', name: 'Bitcoin (Proxy)', sector: 'Crypto', basePrice: 50000, volatility: 0.60},
+            {ticker: 'ETH', name: 'Ethereum (Proxy)', sector: 'Crypto', basePrice: 3000, volatility: 0.65},
+            {ticker: 'DOGE', name: 'Dogecoin (Proxy)', sector: 'Crypto', basePrice: 0.10, volatility: 0.85}
+        ];
+
+        // Add stocks from provided list - Complete stock database
+        function addStocksFromList() {
+            // Complete stock list from user (tab-separated: Symbol\tSecurity Name)
+            const stockList = `AACB	Artius II Acquisition Inc. - Class A Ordinary Shares
+AACG	ATA Creativity Global - American Depositary Shares, each representing two common shares
+AAL	American Airlines Group, Inc. - Common Stock
+AAME	Atlantic American Corporation - Common Stock
+AAOI	Applied Optoelectronics, Inc. - Common Stock
+AAON	AAON, Inc. - Common Stock
+AAPL	Apple Inc. - Common Stock
+AARD	Aardvark Therapeutics, Inc. - Common Stock
+ABAT	American Battery Technology Company - Common Stock
+ABCL	AbCellera Biologics Inc. - Common Shares
+ABEO	Abeona Therapeutics Inc. - Common Stock
+ABIO	Abpro Holdings, Inc - Common Stock
+ABSI	Absci Corporation - Common Stock
+ABTC	American Bitcoin Corp. - Class A Common Stock
+ABTS	Abits Group Inc - Ordinary Shares
+ABUS	Arbutus Biopharma Corporation - Common Stock
+ABVC	ABVC BioPharma, Inc. - Common Stock
+ABVE	Above Food Ingredients Inc. - Common Stock
+ABVX	Abivax SA - American Depositary Shares
+ACAD	ACADIA Pharmaceuticals Inc. - Common Stock
+ACB	Aurora Cannabis Inc. - Common Shares
+ACDC	ProFrac Holding Corp. - Class A Common Stock
+ACET	Adicet Bio, Inc. - Common Stock
+ACFN	Acorn Energy, Inc. - Common Stock
+ACGL	Arch Capital Group Ltd. - Common Stock
+ACHC	Acadia Healthcare Company, Inc. - Common Stock
+ACHV	Achieve Life Sciences, Inc.  - Common Shares
+ACIC	American Coastal Insurance Corporation - Common Stock
+ACIU	AC Immune SA - Common Stock
+ACIW	ACI Worldwide, Inc. - Common Stock
+ACLS	Axcelis Technologies, Inc. - Common Stock
+ACLX	Arcellx, Inc. - Common Stock
+ACMR	ACM Research, Inc. - Class A Common Stock
+ACNB	ACNB Corporation - Common Stock
+ACNT	Ascent Industries Co. - Common Stock
+ACOG	Alpha Cognition Inc. - Common Stock
+ACON	Aclarion, Inc. - Common Stock
+ACRS	Aclaris Therapeutics, Inc. - Common Stock
+ACRV	Acrivon Therapeutics, Inc. - Common Stock
+ACT	Enact Holdings, Inc. - Common Stock
+ACTG	Acacia Research Corporation - Common Stock
+ACTU	Actuate Therapeutics, Inc. - Common stock
+ADAG	Adagene Inc. - ADS, each representing 1.25 ordinary shares
+ADAM	Adamas Trust, Inc. - Common Stock
+ADBE	Adobe Inc. - Common Stock
+ADEA	Adeia Inc.  - Common Stock
+ADGM	Adagio Medical Holdings, Inc - Common Stock
+ADI	Analog Devices, Inc. - Common Stock
+ADIL	Adial Pharmaceuticals, Inc - Common Stock
+ADMA	ADMA Biologics Inc - Common Stock
+ADP	Automatic Data Processing, Inc. - Common Stock
+ADPT	Adaptive Biotechnologies Corporation - Common Stock
+ADSE	ADS-TEC ENERGY PLC - Ordinary Shares
+ADSK	Autodesk, Inc. - Common Stock
+ADTN	ADTRAN Holdings, Inc. - Common Stock
+ADTX	Aditxt, Inc. - Common Stock
+ADUR	Aduro Clean Technologies Inc. - Common Stock
+ADUS	Addus HomeCare Corporation - Common Stock
+ADV	Advantage Solutions Inc.  - Class A Common Stock
+ADVB	Advanced Biomed Inc. - Common Stock
+ADXN	Addex Therapeutics Ltd - American Depositary Shares
+AEBI	Aebi Schmidt Holding AG - Common Stock
+AEC	Anfield Energy Inc. - Common Shares
+AEHL	Antelope Enterprise Holdings Limited - Class A Ordinary Shares
+AEHR	Aehr Test Systems - Common Stock
+AEI	Alset Inc. - Common Stock
+AEIS	Advanced Energy Industries, Inc. - Common Stock
+AEMD	Aethlon Medical, Inc. - Common Stock
+AENT	Alliance Entertainment Holding Corporation - common stock
+AEP	American Electric Power Company, Inc. - Common Stock
+AERT	Aeries Technology, Inc. - Class A Ordinary Share
+AEVA	Aeva Technologies, Inc. - Common Stock
+AEYE	AudioEye, Inc. - Common Stock
+AFBI	Affinity Bancshares, Inc. - Common Stock
+AFCG	Advanced Flower Capital Inc. - Common Stock
+AFRM	Affirm Holdings, Inc. - Class A Common Stock
+AFYA	Afya Limited - Class A Common Shares
+AGAE	Allied Gaming & Entertainment Inc. - Common Stock
+AGCC	Agencia Comercial Spirits Ltd - Class A Ordinary Share
+AGEN	Agenus Inc. - Common Stock
+AGIO	Agios Pharmaceuticals, Inc. - Common Stock
+AGMH	AGM Group Holdings Inc. - Class A Ordinary Shares
+AGNC	AGNC Investment Corp. - Common Stock
+ABNB	Airbnb, Inc. - Class A Common Stock
+ABOS	Acumen Pharmaceuticals, Inc. - Common Stock`;
+
+            const lines = stockList.split('\n');
+            lines.forEach(line => {
+                const parts = line.split('\t');
+                if (parts.length >= 2) {
+                    const ticker = parts[0].trim();
+                    const name = parts[1].trim();
+                    
+                    // Skip if already exists
+                    if (stockDatabase.find(s => s.ticker === ticker)) return;
+                    
+                    // Filter out invalid securities
+                    const nameLower = name.toLowerCase();
+                    if (nameLower.includes('warrant') || nameLower.includes('right') || 
+                        nameLower.includes('preferred') || nameLower.includes('depositary') ||
+                        nameLower.includes('etf') || nameLower.includes('note') ||
+                        nameLower.includes('unit') || ticker.endsWith('W') || 
+                        ticker.endsWith('R') || ticker.endsWith('U')) {
+                        return;
+                    }
+                    
+                    // Determine sector
+                    let sector = 'Other';
+                    if (nameLower.includes('technology') || nameLower.includes('software') || 
+                        nameLower.includes('semiconductor') || nameLower.includes('tech')) {
+                        sector = 'Tech';
+                    } else if (nameLower.includes('bank') || nameLower.includes('financial') || 
+                             nameLower.includes('insurance') || nameLower.includes('capital')) {
+                        sector = 'Finance';
+                    } else if (nameLower.includes('pharma') || nameLower.includes('therapeutics') || 
+                             nameLower.includes('medical') || nameLower.includes('health')) {
+                        sector = 'Healthcare';
+                    } else if (nameLower.includes('energy') || nameLower.includes('oil') || 
+                             nameLower.includes('gas')) {
+                        sector = 'Energy';
+                    } else if (nameLower.includes('retail') || nameLower.includes('store')) {
+                        sector = 'Retail';
+                    } else if (nameLower.includes('media') || nameLower.includes('entertainment')) {
+                        sector = 'Media';
+                    } else if (nameLower.includes('consumer')) {
+                        sector = 'Consumer';
+                    }
+                    
+                    // Generate random base price and volatility
+                    const basePrice = Math.random() * 500 + 5;
+                    const volatility = Math.random() * 0.4 + 0.15;
+                    
+                    stockDatabase.push({
+                        ticker: ticker,
+                        name: name,
+                        sector: sector,
+                        basePrice: basePrice,
+                        volatility: volatility
+                    });
+                }
+            });
+            
+            // Sort alphabetically
+            stockDatabase.sort((a, b) => a.ticker.localeCompare(b.ticker));
+        }
+        
+        // Initialize stocks from list
+        addStocksFromList();
+
+        // Sector mapping for CSV stocks
+        const sectorMap = {
+            'Tech': ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'TSLA', 'META', 'NVDA', 'AMD', 'INTC', 'ADBE', 'CRM', 'ORCL', 'CSCO', 'IBM'],
+            'Finance': ['JPM', 'BAC', 'V', 'MA', 'WFC', 'C', 'GS', 'MS', 'BLK', 'SCHW'],
+            'Healthcare': ['JNJ', 'UNH', 'PFE', 'ABT', 'TMO', 'ABBV', 'MRK', 'LLY'],
+            'Energy': ['XOM', 'CVX', 'COP', 'SLB', 'EOG', 'MPC'],
+            'Retail': ['WMT', 'TGT', 'HD', 'LOW', 'COST', 'GME', 'BBBY'],
+            'Media': ['DIS', 'NFLX', 'CMCSA', 'FOX', 'AMC'],
+            'Consumer': ['PG', 'KO', 'PEP', 'NKE', 'SBUX', 'MCD'],
+            'Crypto': ['BTC', 'ETH', 'DOGE', 'SOL', 'ADA']
+        };
+
+        // Parse CSV line (handles quoted fields with commas)
+        function parseCSVLine(line) {
+            const parts = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    parts.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            parts.push(current.trim());
+            return parts;
+        }
+
+        // Add stock from CSV data
+        function addStockFromCSV(ticker, name) {
+            // Filter: only valid stock tickers
+            if (!ticker || !name || ticker.length > 5) return false;
+            
+            // Skip warrants, rights, units, preferred shares, etc.
+            const nameLower = name.toLowerCase();
+            if (nameLower.includes('warrant') || nameLower.includes('right') || 
+                nameLower.includes('preferred') || nameLower.includes('depositary') ||
+                nameLower.includes('etf') || nameLower.includes('note') ||
+                ticker.endsWith('W') || ticker.endsWith('R') || ticker.endsWith('U')) {
+                return false;
+            }
+            
+            // Skip if already exists
+            if (stockDatabase.find(s => s.ticker === ticker)) {
+                return false;
+            }
+            
+            // Determine sector
+            let sector = 'Other';
+            const tickerUpper = ticker.toUpperCase();
+            
+            // Tech sector
+            if (nameLower.includes('technology') || nameLower.includes('software') || 
+                nameLower.includes('semiconductor') || nameLower.includes('tech') ||
+                ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'NVDA', 'AMD', 'INTC', 'ADBE', 'CRM', 'ORCL', 'CSCO', 'IBM'].includes(tickerUpper)) {
+                sector = 'Tech';
+            }
+            // Finance sector
+            else if (nameLower.includes('bank') || nameLower.includes('financial') || 
+                     nameLower.includes('insurance') || nameLower.includes('capital') ||
+                     ['JPM', 'BAC', 'WFC', 'C', 'GS', 'MS', 'V', 'MA'].includes(tickerUpper)) {
+                sector = 'Finance';
+            }
+            // Healthcare sector
+            else if (nameLower.includes('pharma') || nameLower.includes('medical') || 
+                     nameLower.includes('health') || nameLower.includes('biotech') ||
+                     ['JNJ', 'UNH', 'PFE', 'ABT', 'TMO'].includes(tickerUpper)) {
+                sector = 'Healthcare';
+            }
+            // Energy sector
+            else if (nameLower.includes('oil') || nameLower.includes('energy') || 
+                     nameLower.includes('gas') || nameLower.includes('petroleum') ||
+                     ['XOM', 'CVX', 'COP', 'SLB', 'EOG'].includes(tickerUpper)) {
+                sector = 'Energy';
+            }
+            // Retail sector
+            else if (nameLower.includes('retail') || nameLower.includes('store') ||
+                     ['WMT', 'TGT', 'HD', 'LOW', 'COST', 'GME'].includes(tickerUpper)) {
+                sector = 'Retail';
+            }
+            // Media sector
+            else if (nameLower.includes('media') || nameLower.includes('entertainment') ||
+                     ['DIS', 'NFLX', 'CMCSA'].includes(tickerUpper)) {
+                sector = 'Media';
+            }
+            // Consumer sector
+            else if (nameLower.includes('consumer') || nameLower.includes('beverage') ||
+                     ['PG', 'KO', 'PEP', 'NKE', 'SBUX', 'MCD'].includes(tickerUpper)) {
+                sector = 'Consumer';
+            }
+            // Crypto
+            else if (nameLower.includes('bitcoin') || nameLower.includes('crypto') ||
+                     ['BTC', 'ETH', 'DOGE', 'SOL', 'ADA'].includes(tickerUpper)) {
+                sector = 'Crypto';
+            }
+            
+            const basePrice = 5 + Math.random() * 500;
+            const volatility = 0.15 + Math.random() * 0.40;
+            
+            stockDatabase.push({
+                ticker: ticker,
+                name: name.substring(0, 60),
+                sector: sector,
+                basePrice: basePrice,
+                volatility: volatility
+            });
+            
+            // Initialize price
+            gameState.stockPrices[ticker] = basePrice;
+            
+            return true;
+        }
+
+        // Load CSV data from file
+        async function loadCSVStocks() {
+            // Try to load from local file (may not work in browser, but try)
+            // This is expected to fail in most browsers due to CORS, so we don't block on it
+            try {
+                const response = await fetch('/Users/jimmyhoagland/Downloads/filtered_data.csv');
+                if (response && response.ok) {
+                    const text = await response.text();
+                    const lines = text.split('\n').slice(1);
+                    
+                    let added = 0;
+                    lines.forEach(line => {
+                        if (!line.trim()) return;
+                        try {
+                            const parts = parseCSVLine(line);
+                            if (parts.length >= 2) {
+                                const ticker = parts[0].replace(/"/g, '').toUpperCase();
+                                const name = parts.slice(1).join(',').replace(/^"|"$/g, '');
+                                if (addStockFromCSV(ticker, name)) {
+                                    added++;
+                                }
+                            }
+                        } catch (e) {
+                            // Skip invalid lines
+                        }
+                    });
+                    
+                    // Sort stocks alphabetically by ticker
+                    if (stockDatabase && stockDatabase.length > 0) {
+                        stockDatabase.sort((a, b) => a.ticker.localeCompare(b.ticker));
+                        console.log(`Loaded ${added} stocks from CSV. Total: ${stockDatabase.length} stocks`);
+                    }
+                }
+            } catch (error) {
+                // This is expected - browsers can't access local files directly
+                // User can upload CSV via file input instead
+                console.log('CSV file not accessible (this is normal). Use file input to load custom stocks.');
+            }
+        }
+
+        // Generate massive event database (1000+ events)
+        function generateEventDatabase() {
+            const events = [];
+            const sectors = ['Tech', 'Finance', 'Healthcare', 'Energy', 'Retail', 'Media', 'Consumer', 'Crypto'];
+            
+            // Natural Disasters (100 events)
+            const disasters = [
+                {name: 'Major Earthquake', locations: ['California', 'Japan', 'Chile', 'Indonesia'], impact: {all: -0.05, Energy: -0.10}},
+                {name: 'Hurricane', locations: ['Gulf Coast', 'East Coast', 'Caribbean'], impact: {all: -0.03, Energy: -0.08, Retail: -0.05}},
+                {name: 'Tsunami', locations: ['Pacific Rim', 'Indian Ocean'], impact: {all: -0.08, Energy: -0.15}},
+                {name: 'Wildfire', locations: ['California', 'Australia', 'Mediterranean'], impact: {all: -0.02, Energy: -0.05}},
+                {name: 'Flooding', locations: ['Midwest', 'Europe', 'Asia'], impact: {all: -0.03, Retail: -0.06}},
+                {name: 'Volcanic Eruption', locations: ['Iceland', 'Hawaii', 'Indonesia'], impact: {all: -0.04, Energy: -0.08}},
+                {name: 'Drought', locations: ['California', 'Australia', 'Africa'], impact: {all: -0.02, Consumer: -0.05}},
+                {name: 'Tornado Outbreak', locations: ['Tornado Alley', 'Southeast'], impact: {all: -0.02, Retail: -0.04}}
+            ];
+            
+            disasters.forEach(disaster => {
+                disaster.locations.forEach(location => {
+                    events.push({
+                        type: 'disaster',
+                        name: `${disaster.name} in ${location}`,
+                        description: `Major ${disaster.name.toLowerCase()} devastates ${location}. Infrastructure damage and supply chain disruptions.`,
+                        impact: {...disaster.impact},
+                        probability: 0.001 + Math.random() * 0.002
+                    });
+                });
+            });
+
+            // Economic Events (200 events)
+            const economicEvents = [
+                {name: 'Recession Begins', impact: {all: -0.15, Finance: -0.20, Retail: -0.18}, severity: [0.12, 0.15, 0.18]},
+                {name: 'GDP Growth Surges', impact: {all: 0.10, Tech: 0.12, Retail: 0.08}, severity: [0.08, 0.10, 0.12]},
+                {name: 'Unemployment Spikes', impact: {all: -0.08, Retail: -0.12, Consumer: -0.10}, severity: [0.06, 0.08, 0.10]},
+                {name: 'Consumer Confidence Drops', impact: {all: -0.05, Retail: -0.10, Consumer: -0.08}, severity: [0.04, 0.05, 0.06]},
+                {name: 'Housing Market Crash', impact: {all: -0.10, Finance: -0.15}, severity: [0.08, 0.10, 0.12]},
+                {name: 'Housing Market Boom', impact: {all: 0.08, Finance: 0.12}, severity: [0.06, 0.08, 0.10]},
+                {name: 'Stock Market Correction', impact: {all: -0.12}, severity: [0.10, 0.12, 0.15]},
+                {name: 'Market Rally', impact: {all: 0.10}, severity: [0.08, 0.10, 0.12]},
+                {name: 'Currency Devaluation', impact: {all: -0.08, Finance: -0.12}, severity: [0.06, 0.08, 0.10]},
+                {name: 'Trade Surplus', impact: {all: 0.06, Tech: 0.08}, severity: [0.05, 0.06, 0.08]}
+            ];
+            
+            for (let i = 0; i < 200; i++) {
+                const event = economicEvents[Math.floor(Math.random() * economicEvents.length)];
+                const severity = event.severity[Math.floor(Math.random() * event.severity.length)];
+                const impact = {};
+                Object.keys(event.impact).forEach(key => {
+                    impact[key] = event.impact[key] * (severity / Math.abs(event.impact[key]));
+                });
+                
+                events.push({
+                    type: 'economic',
+                    name: event.name + (i > 0 ? ` (${i})` : ''),
+                    description: `${event.name.toLowerCase()}. Markets react to economic indicators.`,
+                    impact: impact,
+                    probability: 0.001 + Math.random() * 0.003
+                });
+            }
+
+            // Geopolitical Events (150 events)
+            const geopoliticalEvents = [
+                {name: 'Trade War Escalates', impact: {all: -0.10, Tech: -0.15, Consumer: -0.12}},
+                {name: 'Trade Agreement Signed', impact: {all: 0.08, Tech: 0.10, Consumer: 0.08}},
+                {name: 'Tariffs Imposed', impact: {all: -0.08, Consumer: -0.12, Retail: -0.10}},
+                {name: 'Tariffs Removed', impact: {all: 0.06, Consumer: 0.10, Retail: 0.08}},
+                {name: 'International Sanctions', impact: {all: -0.12, Energy: -0.15, Tech: -0.10}},
+                {name: 'Diplomatic Breakthrough', impact: {all: 0.08, Energy: 0.12}},
+                {name: 'Border Conflict', impact: {all: -0.10, Energy: 0.15}},
+                {name: 'Peace Treaty Signed', impact: {all: 0.06, Energy: -0.08}},
+                {name: 'Embargo Announced', impact: {all: -0.10, Energy: -0.20}},
+                {name: 'Alliance Formed', impact: {all: 0.05, Tech: 0.08}}
+            ];
+            
+            for (let i = 0; i < 150; i++) {
+                const event = geopoliticalEvents[Math.floor(Math.random() * geopoliticalEvents.length)];
+                events.push({
+                    type: 'geopolitical',
+                    name: event.name + (i > 0 ? ` (${i})` : ''),
+                    description: `${event.name.toLowerCase()}. Global markets respond to geopolitical developments.`,
+                    impact: {...event.impact},
+                    probability: 0.001 + Math.random() * 0.002
+                });
+            }
+
+            // War & Military Events (100 events)
+            const warEvents = [
+                {name: 'Missile Strike', impact: {all: -0.15, Energy: 0.20}},
+                {name: 'Military Conflict Begins', impact: {all: -0.12, Energy: 0.15}},
+                {name: 'Ceasefire Declared', impact: {all: 0.08, Energy: -0.10}},
+                {name: 'Military Intervention', impact: {all: -0.10, Energy: 0.12}},
+                {name: 'Terrorist Attack', impact: {all: -0.08, Retail: -0.12}},
+                {name: 'Cyber Attack', impact: {all: -0.05, Tech: -0.15, Finance: -0.10}},
+                {name: 'Defense Contract Awarded', impact: {Tech: 0.12, Finance: 0.08}},
+                {name: 'Arms Embargo', impact: {all: -0.08, Tech: -0.12}},
+                {name: 'Peacekeeping Mission', impact: {all: 0.03, Energy: 0.05}},
+                {name: 'Military Exercise', impact: {all: 0.02, Energy: 0.04}}
+            ];
+            
+            for (let i = 0; i < 100; i++) {
+                const event = warEvents[Math.floor(Math.random() * warEvents.length)];
+                events.push({
+                    type: 'military',
+                    name: event.name + (i > 0 ? ` (${i})` : ''),
+                    description: `${event.name.toLowerCase()}. Security concerns drive market volatility.`,
+                    impact: {...event.impact},
+                    probability: 0.0005 + Math.random() * 0.0015
+                });
+            }
+
+            // Labor & Strikes (80 events)
+            const laborEvents = [
+                {name: 'Major Union Strike', sectors: ['Retail', 'Energy', 'Transport'], impact: {Retail: -0.15, Energy: -0.12, all: -0.05}},
+                {name: 'Strike Resolved', sectors: ['Retail', 'Energy'], impact: {Retail: 0.10, Energy: 0.08, all: 0.03}},
+                {name: 'Labor Shortage', sectors: ['Retail', 'Tech', 'Healthcare'], impact: {Retail: -0.08, Tech: -0.05, Healthcare: -0.10}},
+                {name: 'Wage Increase', sectors: ['Retail', 'Consumer'], impact: {Retail: -0.06, Consumer: -0.05}},
+                {name: 'Automation Adoption', sectors: ['Retail', 'Tech'], impact: {Retail: 0.08, Tech: 0.12}},
+                {name: 'Workers Unionize', sectors: ['Tech', 'Retail'], impact: {Tech: -0.05, Retail: -0.06}},
+                {name: 'Minimum Wage Hike', sectors: ['Retail', 'Consumer'], impact: {Retail: -0.08, Consumer: -0.06}},
+                {name: 'Job Market Tightens', sectors: ['all'], impact: {all: 0.05, Tech: 0.08}}
+            ];
+            
+            for (let i = 0; i < 80; i++) {
+                const event = laborEvents[Math.floor(Math.random() * laborEvents.length)];
+                events.push({
+                    type: 'labor',
+                    name: event.name + (i > 0 ? ` (${i})` : ''),
+                    description: `${event.name.toLowerCase()}. Labor markets react.`,
+                    impact: {...event.impact},
+                    probability: 0.001 + Math.random() * 0.002
+                });
+            }
+
+            // Policy & Regulation (120 events)
+            const policyEvents = [
+                {name: 'New Tax Policy', impact: {all: -0.05, Finance: -0.08}},
+                {name: 'Tax Cuts Enacted', impact: {all: 0.08, Finance: 0.10}},
+                {name: 'Regulatory Crackdown', impact: {all: -0.08, Tech: -0.12, Finance: -0.10}},
+                {name: 'Deregulation', impact: {all: 0.06, Finance: 0.10, Energy: 0.08}},
+                {name: 'Antitrust Investigation', impact: {Tech: -0.15, Retail: -0.10}},
+                {name: 'Environmental Regulations', impact: {Energy: -0.12, Tech: 0.08}},
+                {name: 'Healthcare Reform', impact: {Healthcare: 0.15, all: 0.05}},
+                {name: 'Financial Reform', impact: {Finance: -0.10, all: -0.05}},
+                {name: 'Privacy Legislation', impact: {Tech: -0.10, Media: -0.08}},
+                {name: 'Infrastructure Bill', impact: {all: 0.08, Energy: 0.12, Tech: 0.10}},
+                {name: 'Stimulus Package', impact: {all: 0.10, Retail: 0.12, Consumer: 0.10}},
+                {name: 'Austerity Measures', impact: {all: -0.08, Retail: -0.12}}
+            ];
+            
+            for (let i = 0; i < 120; i++) {
+                const event = policyEvents[Math.floor(Math.random() * policyEvents.length)];
+                events.push({
+                    type: 'policy',
+                    name: event.name + (i > 0 ? ` (${i})` : ''),
+                    description: `${event.name.toLowerCase()}. Government action affects markets.`,
+                    impact: {...event.impact},
+                    probability: 0.001 + Math.random() * 0.002
+                });
+            }
+
+            // Technology Breakthroughs (150 events)
+            const techEvents = [
+                {name: 'AI Breakthrough', impact: {Tech: 0.20, all: 0.05}},
+                {name: 'Quantum Computing Milestone', impact: {Tech: 0.15, Finance: 0.08}},
+                {name: '5G Rollout Complete', impact: {Tech: 0.12, Media: 0.08}},
+                {name: 'New Chip Technology', impact: {Tech: 0.18, Media: 0.05}},
+                {name: 'Battery Innovation', impact: {Tech: 0.15, Energy: 0.12}},
+                {name: 'Renewable Energy Breakthrough', impact: {Energy: 0.20, Tech: 0.10}},
+                {name: 'Biotech Discovery', impact: {Healthcare: 0.25, Tech: 0.08}},
+                {name: 'Gene Therapy Approved', impact: {Healthcare: 0.20, Tech: 0.05}},
+                {name: 'Autonomous Vehicles Launch', impact: {Tech: 0.15, Energy: 0.08}},
+                {name: 'Space Technology Advance', impact: {Tech: 0.12, Energy: 0.05}},
+                {name: 'Blockchain Innovation', impact: {Crypto: 0.30, Tech: 0.10}},
+                {name: 'VR/AR Revolution', impact: {Tech: 0.15, Media: 0.12}},
+                {name: 'IoT Expansion', impact: {Tech: 0.12, Retail: 0.08}},
+                {name: 'Cloud Computing Surge', impact: {Tech: 0.15, Finance: 0.08}},
+                {name: 'Cybersecurity Breakthrough', impact: {Tech: 0.10, Finance: 0.08}}
+            ];
+            
+            for (let i = 0; i < 150; i++) {
+                const event = techEvents[Math.floor(Math.random() * techEvents.length)];
+                events.push({
+                    type: 'technology',
+                    name: event.name + (i > 0 ? ` (${i})` : ''),
+                    description: `${event.name.toLowerCase()}. Innovation drives sector growth.`,
+                    impact: {...event.impact},
+                    probability: 0.001 + Math.random() * 0.002
+                });
+            }
+
+            // Product Trends (100 events)
+            const productEvents = [
+                {name: 'iPhone Launch', impact: {Tech: 0.15, Media: 0.08}},
+                {name: 'Electric Vehicle Adoption', impact: {Tech: 0.20, Energy: 0.15}},
+                {name: 'Streaming Service Boom', impact: {Media: 0.25, Tech: 0.10}},
+                {name: 'E-commerce Surge', impact: {Retail: 0.20, Tech: 0.12}},
+                {name: 'Social Media Platform Launch', impact: {Tech: 0.18, Media: 0.15}},
+                {name: 'Cryptocurrency Adoption', impact: {Crypto: 0.40, Tech: 0.08}},
+                {name: 'Gaming Console Release', impact: {Tech: 0.12, Media: 0.10}},
+                {name: 'Fitness Trend', impact: {Consumer: 0.15, Retail: 0.10}},
+                {name: 'Plant-Based Food Boom', impact: {Consumer: 0.18, Retail: 0.12}},
+                {name: 'Subscription Model Growth', impact: {Media: 0.15, Tech: 0.10}}
+            ];
+            
+            for (let i = 0; i < 100; i++) {
+                const event = productEvents[Math.floor(Math.random() * productEvents.length)];
+                events.push({
+                    type: 'product',
+                    name: event.name + (i > 0 ? ` (${i})` : ''),
+                    description: `${event.name.toLowerCase()}. Consumer trends shift markets.`,
+                    impact: {...event.impact},
+                    probability: 0.001 + Math.random() * 0.002
+                });
+            }
+
+            // Inflation & Monetary Policy (100 events)
+            for (let i = 0; i < 100; i++) {
+                const severity = 0.05 + Math.random() * 0.10;
+                events.push({
+                    type: 'inflation',
+                    name: `Inflation ${i % 2 === 0 ? 'Spike' : 'Drop'}`,
+                    description: `Inflation ${i % 2 === 0 ? 'rises' : 'falls'} unexpectedly. Fed considers policy changes.`,
+                    impact: {all: i % 2 === 0 ? -severity : severity * 0.5, Finance: i % 2 === 0 ? -severity * 1.5 : severity},
+                    probability: 0.001 + Math.random() * 0.003
+                });
+            }
+
+            return events;
+        }
+
+        const eventDatabase = generateEventDatabase();
+
+        // Generate random business news headlines
+        function generateNewsHeadlines() {
+            const headlines = [];
+            const numHeadlines = 3 + Math.floor(Math.random() * 8); // 3-10 headlines
+            
+            const headlineTemplates = [
+                // Market movements
+                'Stocks {direction} as {sector} sector shows {strength}',
+                'Market {direction} {amount}% on {reason}',
+                '{Company} shares {direction} after {event}',
+                'Investors {sentiment} as {indicator} {direction}',
+                
+                // Economic news
+                'Fed {action} interest rates by {amount} basis points',
+                'GDP growth {direction} to {percent}% in latest quarter',
+                'Unemployment rate {direction} to {percent}%',
+                'Inflation {direction} to {percent}% year-over-year',
+                'Consumer confidence {direction} to {level}',
+                
+                // Company news
+                '{Company} reports {direction} earnings, beats expectations',
+                '{Company} announces {event}',
+                '{Company} stock {direction} on {reason}',
+                '{Company} CEO {action}',
+                '{Company} launches new {product}',
+                
+                // Sector news
+                '{Sector} stocks {direction} on {reason}',
+                '{Sector} industry faces {challenge}',
+                '{Sector} companies report {performance}',
+                
+                // International
+                '{Country} markets {direction} on {reason}',
+                'Trade talks between {country1} and {country2} {status}',
+                '{Country} central bank {action}',
+                
+                // Technology
+                'Tech giant {company} unveils {product}',
+                'AI breakthrough at {company} drives stock {direction}',
+                'Cryptocurrency {direction} as {reason}',
+                
+                // Energy
+                'Oil prices {direction} to ${price} per barrel',
+                'Energy sector {direction} on {reason}',
+                'Renewable energy stocks {direction}',
+                
+                // Finance
+                'Banking sector {direction} on {reason}',
+                'Major bank {action}',
+                'Credit markets show {trend}',
+                
+                // General
+                'Wall Street {sentiment} as {reason}',
+                'Trading volume {direction} on {reason}',
+                'Analysts {sentiment} on market outlook',
+                'Hedge funds {action}',
+                'Retail investors {action}',
+                'IPO market shows {trend}',
+                'M&A activity {direction}',
+                'Corporate earnings season {performance}'
+            ];
+            
+            const directions = ['surge', 'plunge', 'rise', 'fall', 'jump', 'drop', 'climb', 'slump'];
+            const strengths = ['strong', 'weak', 'mixed', 'volatile'];
+            const sentiments = ['optimistic', 'pessimistic', 'cautious', 'bullish', 'bearish'];
+            const actions = ['raises', 'lowers', 'maintains', 'considers'];
+            const companies = ['Apple', 'Microsoft', 'Google', 'Amazon', 'Tesla', 'Meta', 'NVIDIA', 'JPMorgan', 'Goldman Sachs', 'Walmart', 'Disney', 'Netflix'];
+            const sectors = ['Tech', 'Finance', 'Healthcare', 'Energy', 'Retail', 'Media', 'Consumer'];
+            const countries = ['China', 'Japan', 'Germany', 'UK', 'France', 'India', 'Brazil'];
+            const reasons = ['strong earnings', 'weak guidance', 'regulatory concerns', 'economic data', 'geopolitical tensions', 'trade developments', 'inflation data', 'job reports'];
+            const indicators = ['S&P 500', 'Dow Jones', 'NASDAQ', 'VIX'];
+            const levels = ['record high', 'record low', 'multi-year high', 'multi-year low'];
+            const challenges = ['regulatory scrutiny', 'supply chain issues', 'labor shortages', 'rising costs'];
+            const performances = ['strong growth', 'weak results', 'mixed signals', 'record profits'];
+            const statuses = ['progress', 'stall', 'breakdown', 'resume'];
+            const products = ['smartphone', 'AI platform', 'cloud service', 'electric vehicle', 'streaming service'];
+            const trends = ['strength', 'weakness', 'volatility', 'stability'];
+            
+            for (let i = 0; i < numHeadlines; i++) {
+                let headline = headlineTemplates[Math.floor(Math.random() * headlineTemplates.length)];
+                
+                // Replace placeholders
+                headline = headline.replace('{direction}', directions[Math.floor(Math.random() * directions.length)]);
+                headline = headline.replace('{strength}', strengths[Math.floor(Math.random() * strengths.length)]);
+                headline = headline.replace('{sentiment}', sentiments[Math.floor(Math.random() * sentiments.length)]);
+                headline = headline.replace('{action}', actions[Math.floor(Math.random() * actions.length)]);
+                headline = headline.replace('{Company}', companies[Math.floor(Math.random() * companies.length)]);
+                headline = headline.replace('{Sector}', sectors[Math.floor(Math.random() * sectors.length)]);
+                headline = headline.replace('{Country}', countries[Math.floor(Math.random() * countries.length)]);
+                headline = headline.replace('{country1}', countries[Math.floor(Math.random() * countries.length)]);
+                headline = headline.replace('{country2}', countries[Math.floor(Math.random() * countries.length)]);
+                headline = headline.replace('{reason}', reasons[Math.floor(Math.random() * reasons.length)]);
+                headline = headline.replace('{indicator}', indicators[Math.floor(Math.random() * indicators.length)]);
+                headline = headline.replace('{level}', levels[Math.floor(Math.random() * levels.length)]);
+                headline = headline.replace('{challenge}', challenges[Math.floor(Math.random() * challenges.length)]);
+                headline = headline.replace('{performance}', performances[Math.floor(Math.random() * performances.length)]);
+                headline = headline.replace('{status}', statuses[Math.floor(Math.random() * statuses.length)]);
+                headline = headline.replace('{product}', products[Math.floor(Math.random() * products.length)]);
+                headline = headline.replace('{trend}', trends[Math.floor(Math.random() * trends.length)]);
+                headline = headline.replace('{amount}', (Math.random() * 5).toFixed(2));
+                headline = headline.replace('{percent}', (Math.random() * 10).toFixed(1));
+                headline = headline.replace('{price}', (50 + Math.random() * 50).toFixed(2));
+                
+                headlines.push(headline);
+            }
+            
+            return headlines;
+        }
+
+        // Load CSV from file input
+        function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.split('\n').slice(1); // Skip header
+                let added = 0;
+                
+                lines.forEach(line => {
+                    if (!line.trim()) return;
+                    const parts = parseCSVLine(line);
+                    if (parts.length >= 2) {
+                        const ticker = parts[0].replace(/"/g, '').toUpperCase();
+                        const name = parts.slice(1).join(',').replace(/^"|"$/g, '');
+                        if (addStockFromCSV(ticker, name)) {
+                            added++;
+                        }
+                    }
+                });
+                
+                // Sort stocks alphabetically
+                stockDatabase.sort((a, b) => a.ticker.localeCompare(b.ticker));
+                
+                if (added > 0) {
+                    addLogEntry(`[YEAR ${gameState.year} DAY ${gameState.day}] Loaded ${added} stocks from CSV. Total: ${stockDatabase.length} stocks`);
+                    updateUI();
+                } else {
+                    alert('No new stocks were added. They may already exist or be filtered out.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize game
+        async function initGame() {
+            try {
+                // Load stocks from CSV
+                await loadCSVStocks();
+                
+                // Initialize stock prices
+                if (stockDatabase && Array.isArray(stockDatabase) && stockDatabase.length > 0) {
+                    stockDatabase.forEach(stock => {
+                        if (stock && stock.ticker && stock.basePrice) {
+                            gameState.stockPrices[stock.ticker] = stock.basePrice;
+                        }
+                    });
+                    console.log(`Initialized ${stockDatabase.length} stocks`);
+                } else {
+                    console.warn('Stock database is empty or not initialized');
+                }
+
+                // Set up CSV file input for additional stocks
+                const csvInput = document.getElementById('csvFileInput');
+                if (csvInput) {
+                    csvInput.addEventListener('change', handleCSVUpload);
+                }
+
+                // Add button event listeners as fallback (in case onclick doesn't work)
+                // Find buttons by onclick attribute (valid CSS selector)
+                try {
+                    const advanceDayBtns = document.querySelectorAll('button[onclick*="advanceDay"]');
+                    advanceDayBtns.forEach(btn => {
+                        if (!btn.hasAttribute('data-listener-added')) {
+                            btn.setAttribute('data-listener-added', 'true');
+                            btn.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                advanceDay();
+                            });
+                        }
+                    });
+
+                    const advanceWeekBtns = document.querySelectorAll('button[onclick*="advanceWeek"]');
+                    advanceWeekBtns.forEach(btn => {
+                        if (!btn.hasAttribute('data-listener-added')) {
+                            btn.setAttribute('data-listener-added', 'true');
+                            btn.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                advanceWeek();
+                            });
+                        }
+                    });
+                } catch (e) {
+                    console.warn('Error setting up button listeners:', e);
+                }
+
+                // Also add listeners by finding buttons with specific text (more reliable)
+                setTimeout(() => {
+                    try {
+                        const allButtons = document.querySelectorAll('button');
+                        allButtons.forEach(btn => {
+                            const text = btn.textContent || btn.innerText || '';
+                            if (text.includes('Advance Day') && !btn.hasAttribute('data-listener-added')) {
+                                btn.setAttribute('data-listener-added', 'true');
+                                btn.addEventListener('click', function(e) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    advanceDay();
+                                });
+                            }
+                            if (text.includes('Advance Week') && !btn.hasAttribute('data-listener-added')) {
+                                btn.setAttribute('data-listener-added', 'true');
+                                btn.addEventListener('click', function(e) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    advanceWeek();
+                                });
+                            }
+                        });
+                    } catch (e) {
+                        console.warn('Error in setTimeout button setup:', e);
+                    }
+                }, 100);
+
+                // Add initial news headlines
+                const initialHeadlines = generateNewsHeadlines();
+                const feed = document.getElementById('newsFeed');
+                if (feed) {
+                    initialHeadlines.forEach(headline => {
+                        const newsItem = document.createElement('div');
+                        newsItem.className = 'news-item';
+                        newsItem.innerHTML = `
+                            <div class="news-headline">${headline}</div>
+                            <div class="news-impact" style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                                Market Opening
+                            </div>
+                        `;
+                        feed.appendChild(newsItem);
+                    });
+                }
+
+                updateUI();
+                addLogEntry(`[YEAR ${gameState.year}] Started with $${formatMoney(gameState.netWorth)}`);
+                if (typeof checkAchievements === 'function') checkAchievements();
+                
+                console.log('Game initialized successfully');
+            } catch (error) {
+                console.error('Error initializing game:', error);
+                alert('Error initializing game: ' + error.message);
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('currentYear').textContent = `${gameState.year}/${gameState.maxYears}`;
+            document.getElementById('currentDay').textContent = `${gameState.day}`;
+            document.getElementById('netWorth').textContent = formatMoney(gameState.netWorth);
+            document.getElementById('sp500Value').textContent = formatMoney(gameState.sp500Value);
+            document.getElementById('liquidity').textContent = formatMoney(gameState.liquidity);
+            
+            const performance = ((gameState.netWorth - gameState.sp500Value) / gameState.sp500Value) * 100;
+            const perfEl = document.getElementById('performance');
+            perfEl.textContent = `${performance >= 0 ? '+' : ''}${performance.toFixed(2)}%`;
+            perfEl.className = `metric-value ${performance >= 0 ? 'positive' : 'negative'}`;
+
+            updatePortfolioList();
+            updateNewsFeed();
+            updateAchievements();
+            updateSimulationLog();
+            updateSectorChart();
+            drawCharts();
+        }
+
+        function formatMoney(amount) {
+            if (amount >= 1000000) {
+                return `$${(amount / 1000000).toFixed(2)}M`;
+            }
+            return `$${amount.toFixed(0)}`;
+        }
+
+        function updatePortfolioList() {
+            // Update the small list in Sector Allocation panel (keep for compatibility)
+            const list = document.getElementById('portfolioList');
+            list.innerHTML = '';
+
+            if (Object.keys(gameState.portfolio).length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No positions yet. Buy some stocks!</div>';
+            } else {
+                Object.entries(gameState.portfolio).forEach(([ticker, position]) => {
+                    const currentPrice = gameState.stockPrices[ticker] || 0;
+                    const currentValue = position.shares * currentPrice;
+                    const costBasis = position.shares * position.avgPrice;
+                    const gain = currentValue - costBasis;
+                    const gainPercent = ((currentPrice - position.avgPrice) / position.avgPrice) * 100;
+
+                    const item = document.createElement('div');
+                    item.className = 'stock-item';
+                    item.innerHTML = `
+                        <div class="stock-ticker">${ticker}</div>
+                        <div>${position.shares.toFixed(2)} shares</div>
+                        <div class="stock-price">$${currentPrice.toFixed(2)}</div>
+                        <div class="stock-change ${gainPercent >= 0 ? 'positive' : 'negative'}">
+                            ${gainPercent >= 0 ? '+' : ''}${gainPercent.toFixed(2)}%
+                        </div>
+                        <div class="stock-change ${gain >= 0 ? 'positive' : 'negative'}">
+                            ${gain >= 0 ? '+' : ''}${formatMoney(gain)}
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+            }
+
+            // Update the dedicated portfolio table
+            updatePortfolioTable();
+        }
+
+        function updatePortfolioTable() {
+            const tbody = document.getElementById('portfolioTableBody');
+            const statsContainer = document.getElementById('portfolioStats');
+            const countEl = document.getElementById('portfolioCount');
+            
+            const positions = Object.entries(gameState.portfolio);
+            countEl.textContent = positions.length;
+
+            if (positions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                            No positions yet. Buy some stocks to get started!
+                        </td>
+                    </tr>
+                `;
+                statsContainer.innerHTML = '';
+                return;
+            }
+
+            // Calculate portfolio statistics
+            let totalValue = 0;
+            let totalCostBasis = 0;
+            let totalGain = 0;
+            const sectors = new Set();
+
+            positions.forEach(([ticker, position]) => {
+                const stock = stockDatabase.find(s => s.ticker === ticker);
+                const currentPrice = gameState.stockPrices[ticker] || 0;
+                const currentValue = position.shares * currentPrice;
+                const costBasis = position.shares * position.avgPrice;
+                const gain = currentValue - costBasis;
+
+                totalValue += currentValue;
+                totalCostBasis += costBasis;
+                totalGain += gain;
+                if (stock) sectors.add(stock.sector);
+            });
+
+            const totalGainPercent = totalCostBasis > 0 ? (totalGain / totalCostBasis) * 100 : 0;
+
+            // Update statistics
+            statsContainer.innerHTML = `
+                <div class="portfolio-stat">
+                    <div class="portfolio-stat-label">Total Value</div>
+                    <div class="portfolio-stat-value" style="color: var(--accent-blue);">${formatMoney(totalValue)}</div>
+                </div>
+                <div class="portfolio-stat">
+                    <div class="portfolio-stat-label">Total Cost</div>
+                    <div class="portfolio-stat-value">${formatMoney(totalCostBasis)}</div>
+                </div>
+                <div class="portfolio-stat">
+                    <div class="portfolio-stat-label">Total Gain/Loss</div>
+                    <div class="portfolio-stat-value" style="color: ${totalGain >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'};">
+                        ${totalGain >= 0 ? '+' : ''}${formatMoney(totalGain)}
+                    </div>
+                </div>
+                <div class="portfolio-stat">
+                    <div class="portfolio-stat-label">Total Return</div>
+                    <div class="portfolio-stat-value" style="color: ${totalGainPercent >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'};">
+                        ${totalGainPercent >= 0 ? '+' : ''}${totalGainPercent.toFixed(2)}%
+                    </div>
+                </div>
+                <div class="portfolio-stat">
+                    <div class="portfolio-stat-label">Sectors</div>
+                    <div class="portfolio-stat-value">${sectors.size}</div>
+                </div>
+            `;
+
+            // Sort positions by value (descending)
+            positions.sort((a, b) => {
+                const valueA = a[1].shares * (gameState.stockPrices[a[0]] || 0);
+                const valueB = b[1].shares * (gameState.stockPrices[b[0]] || 0);
+                return valueB - valueA;
+            });
+
+            // Update table
+            tbody.innerHTML = positions.map(([ticker, position]) => {
+                const stock = stockDatabase.find(s => s.ticker === ticker);
+                const currentPrice = gameState.stockPrices[ticker] || 0;
+                const currentValue = position.shares * currentPrice;
+                const costBasis = position.shares * position.avgPrice;
+                const gain = currentValue - costBasis;
+                const gainPercent = position.avgPrice > 0 ? ((currentPrice - position.avgPrice) / position.avgPrice) * 100 : 0;
+
+                return `
+                    <tr>
+                        <td class="ticker-cell">${ticker}</td>
+                        <td class="name-cell">${stock ? stock.name : 'Unknown'}</td>
+                        <td><span class="sector-badge">${stock ? stock.sector : 'N/A'}</span></td>
+                        <td class="number-cell">${position.shares.toFixed(4)}</td>
+                        <td class="number-cell">$${position.avgPrice.toFixed(2)}</td>
+                        <td class="number-cell">$${currentPrice.toFixed(2)}</td>
+                        <td class="number-cell" style="font-weight: 600;">${formatMoney(currentValue)}</td>
+                        <td class="number-cell" style="color: ${gain >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight: 600;">
+                            ${gain >= 0 ? '+' : ''}${formatMoney(gain)}
+                        </td>
+                        <td class="number-cell" style="color: ${gainPercent >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight: 600;">
+                            ${gainPercent >= 0 ? '+' : ''}${gainPercent.toFixed(2)}%
+                        </td>
+                        <td>
+                            <button class="btn btn-danger btn-small" onclick="quickSell('${ticker}')">Sell</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function quickSell(ticker) {
+            const position = gameState.portfolio[ticker];
+            if (!position) return;
+
+            const shares = prompt(`Sell shares of ${ticker} (You own ${position.shares.toFixed(4)} shares):`, position.shares.toFixed(4));
+            if (!shares) return;
+
+            const sharesToSell = parseFloat(shares);
+            if (sharesToSell <= 0 || sharesToSell > position.shares) {
+                alert('Invalid number of shares');
+                return;
+            }
+
+            const price = gameState.stockPrices[ticker];
+            let proceeds = sharesToSell * price;
+            const costBasis = sharesToSell * position.avgPrice;
+            
+            // Apply market maker perk
+            if (gameState.perks.marketMaker) {
+                proceeds *= 1.005; // 0.5% better price
+            }
+            
+            let gain = proceeds - costBasis;
+            
+            // Apply tax break perk
+            if (gameState.perks.taxBreak && gain > 0) {
+                const taxSavings = gain * 0.25; // 25% tax reduction
+                proceeds += taxSavings; // Add tax savings to proceeds
+                gain = proceeds - costBasis;
+            }
+
+            gameState.liquidity += proceeds;
+            position.shares -= sharesToSell;
+
+            if (position.shares < 0.001) {
+                delete gameState.portfolio[ticker];
+            }
+
+            updateNetWorth();
+            updateUI();
+            addLogEntry(`[YEAR ${gameState.year}] Sold ${sharesToSell.toFixed(4)} shares of ${ticker} for $${proceeds.toFixed(2)} (${gain >= 0 ? 'gain' : 'loss'}: $${Math.abs(gain).toFixed(2)})`);
+        }
+
+        function updateNewsFeed() {
+            const feed = document.getElementById('newsFeed');
+            // News will be populated by events
+        }
+
+        function updateAchievements() {
+            const list = document.getElementById('achievementsList');
+            list.innerHTML = '';
+
+            const achievements = [
+                {
+                    id: 'diversification',
+                    name: 'Diversification Master',
+                    description: 'Hold stocks in 5+ different sectors',
+                    icon: '📊',
+                    unlocked: gameState.achievements.diversification
+                },
+                {
+                    id: 'beatSp500',
+                    name: 'Market Beater',
+                    description: 'Beat S&P 500 by 10%+',
+                    icon: '🏆',
+                    unlocked: gameState.achievements.beatSp500
+                },
+                {
+                    id: 'millionaire',
+                    name: 'Millionaire',
+                    description: 'Reach $2M net worth',
+                    icon: '💰',
+                    unlocked: gameState.achievements.millionaire
+                },
+                {
+                    id: 'hodl',
+                    name: 'HODL Trophy',
+                    description: 'Hold a position for 10+ years',
+                    icon: '💎',
+                    unlocked: gameState.achievements.hodl
+                },
+                {
+                    id: 'firstRecession',
+                    name: 'Recession Survivor',
+                    description: 'Survive your first recession',
+                    icon: '🛡️',
+                    unlocked: gameState.achievements.firstRecession
+                },
+                {
+                    id: 'cryptoKing',
+                    name: 'Crypto King',
+                    description: 'Hold $100K+ in crypto',
+                    icon: '👑',
+                    unlocked: gameState.achievements.cryptoKing
+                }
+            ];
+
+            achievements.forEach(ach => {
+                const div = document.createElement('div');
+                div.className = `achievement ${ach.unlocked ? 'unlocked' : 'locked'}`;
+                div.innerHTML = `
+                    <div class="achievement-icon">${ach.unlocked ? ach.icon : '🔒'}</div>
+                    <div>
+                        <div style="font-weight: 600;">${ach.name}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">${ach.description}</div>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function updateSimulationLog() {
+            const log = document.getElementById('simulationLog');
+            log.innerHTML = '';
+            gameState.log.slice(-20).reverse().forEach(entry => {
+                const div = document.createElement('div');
+                div.className = `log-entry ${entry.type || ''}`;
+                div.textContent = entry.text;
+                log.appendChild(div);
+            });
+        }
+
+        function addLogEntry(text, type = '') {
+            gameState.log.push({text, type, timestamp: Date.now()});
+            if (gameState.log.length > 100) {
+                gameState.log.shift();
+            }
+        }
+
+        // Buy/Sell Functions
+        function openBuyModal() {
+            try {
+                const modal = document.getElementById('buyModal');
+                if (!modal) {
+                    console.error('Buy modal not found');
+                    alert('Error: Buy modal not found. Please refresh the page.');
+                    return;
+                }
+                
+                const select = document.getElementById('buyStockSelect');
+                const searchInput = document.getElementById('stockSearchInput');
+                
+                if (!select || !searchInput) {
+                    console.error('Modal elements not found');
+                    return;
+                }
+                
+                // Populate stock list (already sorted alphabetically)
+                function populateStockList(filter = '') {
+                    select.innerHTML = '';
+                    const filterLower = filter.toLowerCase();
+                    
+                    stockDatabase.forEach(stock => {
+                        const ticker = stock.ticker.toLowerCase();
+                        const name = stock.name.toLowerCase();
+                        
+                        if (!filter || ticker.includes(filterLower) || name.includes(filterLower)) {
+                            const option = document.createElement('option');
+                            option.value = stock.ticker;
+                            const price = gameState.stockPrices[stock.ticker] || stock.basePrice;
+                            option.textContent = `${stock.ticker} - ${stock.name} ($${price.toFixed(2)})`;
+                            select.appendChild(option);
+                        }
+                    });
+                }
+                
+                // Initial population
+                populateStockList();
+                
+                // Search functionality - remove old listeners first
+                const newSearchInput = searchInput.cloneNode(true);
+                searchInput.parentNode.replaceChild(newSearchInput, searchInput);
+                newSearchInput.value = '';
+                newSearchInput.addEventListener('input', function() {
+                    populateStockList(this.value);
+                });
+
+                // Remove old change listener and add new one
+                const newSelect = select.cloneNode(true);
+                select.parentNode.replaceChild(newSelect, select);
+                newSelect.addEventListener('change', function() {
+                    const ticker = this.value;
+                    if (ticker) {
+                        const stock = stockDatabase.find(s => s.ticker === ticker);
+                        if (stock) {
+                            const price = gameState.stockPrices[ticker] || stock.basePrice;
+                            const priceInput = document.getElementById('buyStockPrice');
+                            if (priceInput) priceInput.value = `$${price.toFixed(2)}`;
+                            
+                            const amountInput = document.getElementById('buyAmount');
+                            if (amountInput) {
+                                // Remove old listeners
+                                const newAmountInput = amountInput.cloneNode(true);
+                                amountInput.parentNode.replaceChild(newAmountInput, amountInput);
+                                
+                                newAmountInput.addEventListener('input', function() {
+                                    const amount = parseFloat(this.value) || 0;
+                                    const currentPrice = gameState.stockPrices[ticker] || stock.basePrice;
+                                    const sharesInput = document.getElementById('buyShares');
+                                    if (sharesInput && currentPrice > 0) {
+                                        const shares = amount / currentPrice;
+                                        sharesInput.value = shares.toFixed(4);
+                                    }
+                                });
+                            }
+                        }
+                    }
+                });
+
+                modal.classList.add('active');
+            } catch (error) {
+                console.error('Error opening buy modal:', error);
+                alert('Error opening buy modal. Please refresh the page.');
+            }
+        }
+
+        function closeBuyModal() {
+            document.getElementById('buyModal').classList.remove('active');
+        }
+
+        function executeBuy() {
+            const ticker = document.getElementById('buyStockSelect').value;
+            const amount = parseFloat(document.getElementById('buyAmount').value);
+
+            if (!ticker || !amount || amount <= 0) {
+                alert('Please select a stock and enter a valid amount');
+                return;
+            }
+
+            if (amount > gameState.liquidity) {
+                alert('Insufficient liquidity');
+                return;
+            }
+
+            const price = gameState.stockPrices[ticker];
+            const shares = amount / price;
+
+            if (gameState.portfolio[ticker]) {
+                // Average cost basis
+                const totalShares = gameState.portfolio[ticker].shares + shares;
+                const totalCost = (gameState.portfolio[ticker].shares * gameState.portfolio[ticker].avgPrice) + amount;
+                gameState.portfolio[ticker].shares = totalShares;
+                gameState.portfolio[ticker].avgPrice = totalCost / totalShares;
+            } else {
+                const stock = stockDatabase.find(s => s.ticker === ticker);
+                gameState.portfolio[ticker] = {
+                    shares: shares,
+                    avgPrice: price,
+                    sector: stock.sector,
+                    purchaseYear: gameState.year
+                };
+            }
+
+            gameState.liquidity -= amount;
+            updateNetWorth();
+            updateUI();
+            closeBuyModal();
+            addLogEntry(`[YEAR ${gameState.year}] Bought ${shares.toFixed(2)} shares of ${ticker} for $${amount.toFixed(2)}`);
+        }
+
+        function openSellModal() {
+            const modal = document.getElementById('sellModal');
+            const select = document.getElementById('sellStockSelect');
+            select.innerHTML = '<option value="">Select a position...</option>';
+            
+            Object.entries(gameState.portfolio).forEach(([ticker, position]) => {
+                const option = document.createElement('option');
+                option.value = ticker;
+                option.textContent = `${ticker} - ${position.shares.toFixed(2)} shares`;
+                select.appendChild(option);
+            });
+
+            select.addEventListener('change', function() {
+                const ticker = this.value;
+                if (ticker) {
+                    const position = gameState.portfolio[ticker];
+                    const price = gameState.stockPrices[ticker];
+                    document.getElementById('sellStockPrice').value = `$${price.toFixed(2)}`;
+                    document.getElementById('sellSharesOwned').value = position.shares.toFixed(4);
+                    
+                    const sharesInput = document.getElementById('sellShares');
+                    sharesInput.max = position.shares;
+                    sharesInput.addEventListener('input', function() {
+                        const shares = parseFloat(this.value) || 0;
+                        const proceeds = shares * price;
+                        document.getElementById('sellProceeds').value = `$${proceeds.toFixed(2)}`;
+                    });
+                }
+            });
+
+            modal.classList.add('active');
+        }
+
+        function closeSellModal() {
+            document.getElementById('sellModal').classList.remove('active');
+        }
+
+        function executeSell() {
+            const ticker = document.getElementById('sellStockSelect').value;
+            const shares = parseFloat(document.getElementById('sellShares').value);
+
+            if (!ticker || !shares || shares <= 0) {
+                alert('Please select a position and enter valid shares');
+                return;
+            }
+
+            const position = gameState.portfolio[ticker];
+            if (shares > position.shares) {
+                alert('Insufficient shares');
+                return;
+            }
+
+            const price = gameState.stockPrices[ticker];
+            let proceeds = shares * price;
+            const costBasis = shares * position.avgPrice;
+            
+            // Apply market maker perk
+            if (gameState.perks.marketMaker) {
+                proceeds *= 1.005; // 0.5% better price
+            }
+            
+            let gain = proceeds - costBasis;
+            
+            // Apply tax break perk
+            if (gameState.perks.taxBreak && gain > 0) {
+                const taxSavings = gain * 0.25; // 25% tax reduction
+                proceeds += taxSavings; // Add tax savings to proceeds
+                gain = proceeds - costBasis;
+            }
+
+            gameState.liquidity += proceeds;
+            position.shares -= shares;
+
+            if (position.shares < 0.001) {
+                delete gameState.portfolio[ticker];
+            }
+
+            updateNetWorth();
+            updateUI();
+            closeSellModal();
+            addLogEntry(`[YEAR ${gameState.year}] Sold ${shares.toFixed(2)} shares of ${ticker} for $${proceeds.toFixed(2)} (${gain >= 0 ? 'gain' : 'loss'}: $${Math.abs(gain).toFixed(2)})`);
+        }
+
+        function investCash() {
+            const amount = prompt('Enter amount to invest from cash:', gameState.liquidity);
+            if (!amount) return;
+            
+            const investAmount = parseFloat(amount);
+            if (investAmount > gameState.liquidity || investAmount <= 0) {
+                alert('Invalid amount');
+                return;
+            }
+
+            // Simple strategy: invest in S&P 500 equivalent
+            gameState.liquidity -= investAmount;
+            gameState.netWorth += investAmount * 0.10; // 10% return assumption
+            updateNetWorth();
+            updateUI();
+            addLogEntry(`[YEAR ${gameState.year}] Invested $${investAmount.toFixed(2)} in market index`);
+        }
+
+        function updateNetWorth() {
+            let portfolioValue = 0;
+            Object.entries(gameState.portfolio).forEach(([ticker, position]) => {
+                const price = gameState.stockPrices[ticker] || 0;
+                portfolioValue += position.shares * price;
+            });
+            gameState.netWorth = gameState.liquidity + portfolioValue;
+        }
+
+        function rebalancePortfolio() {
+            // Simple rebalancing: sell all, redistribute
+            alert('Rebalancing feature coming soon!');
+        }
+
+        function viewHoldings() {
+            let holdings = 'Current Holdings:\n\n';
+            Object.entries(gameState.portfolio).forEach(([ticker, position]) => {
+                const price = gameState.stockPrices[ticker] || 0;
+                const value = position.shares * price;
+                holdings += `${ticker}: ${position.shares.toFixed(2)} shares @ $${price.toFixed(2)} = $${value.toFixed(2)}\n`;
+            });
+            alert(holdings || 'No holdings');
+        }
+
+        // Day advancement
+        function advanceDay() {
+            try {
+                if (!gameState) {
+                    console.error('Game state not initialized');
+                    alert('Error: Game not initialized. Please refresh the page.');
+                    return;
+                }
+
+                gameState.day++;
+                
+                // Check if year is complete
+                if (gameState.day > gameState.daysPerYear) {
+                    endYear();
+                    return;
+                }
+
+                // Daily market movement (smaller fluctuations)
+                const dailySp500Change = (Math.random() - 0.5) * 0.02; // ±1% daily
+                gameState.sp500Value *= (1 + dailySp500Change);
+
+                // Early warning system (show events 1 day early)
+                if (gameState.perks && gameState.perks.earlyWarning && Math.random() < 0.03) {
+                    const futureEvent = rollEvent();
+                    if (futureEvent) {
+                        applyEvent(futureEvent, true); // Show as early warning
+                        // Store for next day
+                        gameState.pendingEvent = futureEvent;
+                    }
+                }
+
+                // Apply pending event from early warning
+                if (gameState.pendingEvent) {
+                    applyEvent(gameState.pendingEvent, false);
+                    updateStockPrices(gameState.pendingEvent);
+                    gameState.pendingEvent = null;
+                }
+                // Roll for events (lower probability per day)
+                else if (Math.random() < 0.05) { // 5% chance per day
+                    const event = rollEvent();
+                    if (event) {
+                        applyEvent(event);
+                        updateStockPrices(event);
+                    }
+                } else {
+                    // Normal daily price movements
+                    updateStockPrices(null, true); // true = daily mode
+                }
+
+                // Generate and display news headlines
+                const headlines = generateNewsHeadlines();
+                const feed = document.getElementById('newsFeed');
+                if (feed) {
+                    headlines.forEach(headline => {
+                        const newsItem = document.createElement('div');
+                        newsItem.className = 'news-item';
+                        newsItem.innerHTML = `
+                            <div class="news-headline">${headline}</div>
+                            <div class="news-impact" style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                                ${new Date(2026, 0, gameState.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            </div>
+                        `;
+                        feed.insertBefore(newsItem, feed.firstChild);
+                    });
+
+                    // Keep only last 50 news items
+                    while (feed.children.length > 50) {
+                        feed.removeChild(feed.lastChild);
+                    }
+                }
+
+                // Store market trend data
+                if (!gameState.marketTrends) {
+                    gameState.marketTrends = [];
+                }
+                gameState.marketTrends.push({
+                    day: gameState.day,
+                    year: gameState.year,
+                    portfolio: gameState.netWorth,
+                    sp500: gameState.sp500Value
+                });
+
+                // Keep only last 365 days of data
+                if (gameState.marketTrends.length > 365) {
+                    gameState.marketTrends.shift();
+                }
+
+                updateNetWorth();
+                if (typeof checkAchievements === 'function') checkAchievements();
+                if (typeof checkPerks === 'function') checkPerks();
+                updateUI();
+                
+                console.log(`Day advanced to ${gameState.day}`);
+            } catch (error) {
+                console.error('Error in advanceDay:', error);
+                alert('Error advancing day: ' + error.message);
+            }
+        }
+
+        function advanceWeek() {
+            try {
+                if (!gameState) {
+                    console.error('Game state not initialized');
+                    alert('Error: Game not initialized. Please refresh the page.');
+                    return;
+                }
+                
+                for (let i = 0; i < 7; i++) {
+                    advanceDay();
+                    if (gameState.day > gameState.daysPerYear) break;
+                }
+                
+                console.log(`Week advanced. Current day: ${gameState.day}`);
+            } catch (error) {
+                console.error('Error in advanceWeek:', error);
+                alert('Error advancing week: ' + error.message);
+            }
+        }
+
+        // Year progression
+        function endYear() {
+            if (gameState.year >= gameState.maxYears) {
+                alert('Game complete! Final score: ' + formatMoney(gameState.netWorth));
+                return;
+            }
+
+            gameState.year++;
+            gameState.day = 1;
+            addLogEntry(`[YEAR ${gameState.year}]`, 'year');
+
+            // Annual S&P 500 adjustment (already accumulated through daily changes)
+            // Add a small annual bonus/penalty
+            const annualAdjustment = (Math.random() - 0.5) * 0.05;
+            gameState.sp500Value *= (1 + annualAdjustment);
+
+            // Major annual event
+            const event = rollEvent();
+            if (event) {
+                applyEvent(event);
+                updateStockPrices(event);
+            }
+
+            updateNetWorth();
+            checkAchievements();
+            checkPerks();
+            updateUI();
+
+            addLogEntry(`[YEAR ${gameState.year}] Year complete. S&P 500: ${formatMoney(gameState.sp500Value)}`);
+        }
+
+        function rollEvent() {
+            const roll = Math.random();
+            let cumulative = 0;
+            
+            for (const event of eventDatabase) {
+                cumulative += event.probability;
+                if (roll < cumulative) {
+                    return event;
+                }
+            }
+            return null;
+        }
+
+        function applyEvent(event, isEarlyWarning = false) {
+            const feed = document.getElementById('newsFeed');
+            const newsItem = document.createElement('div');
+            newsItem.className = 'news-item breaking';
+            
+            let headline = event.name;
+            if (isEarlyWarning && gameState.perks.earlyWarning) {
+                headline = '⚠️ EARLY WARNING: ' + headline;
+            }
+            
+            newsItem.innerHTML = `
+                <div class="news-headline">${headline}</div>
+                <div style="font-size: 0.85rem; margin-top: 0.25rem;">${event.description}</div>
+                <div class="news-impact" style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-secondary);">
+                    ${isEarlyWarning && gameState.perks.earlyWarning ? '⚠️ This event will occur in 24 hours' : 'Market Impact: ' + JSON.stringify(event.impact)}
+                </div>
+            `;
+            feed.insertBefore(newsItem, feed.firstChild);
+
+            // Keep only last 20 news items
+            while (feed.children.length > 20) {
+                feed.removeChild(feed.lastChild);
+            }
+
+            if (!isEarlyWarning) {
+                addLogEntry(`[YEAR ${gameState.year} DAY ${gameState.day}] EVENT: ${event.name}`, 'year');
+                gameState.eventHistory.push({...event, day: gameState.day, year: gameState.year});
+            } else {
+                addLogEntry(`[YEAR ${gameState.year} DAY ${gameState.day}] EARLY WARNING: ${event.name}`, 'year');
+            }
+
+            // Store event for price updates
+            if (!isEarlyWarning) {
+                gameState.currentEvent = event;
+            }
+        }
+
+        function updateStockPrices(event, isDaily = false) {
+            stockDatabase.forEach(stock => {
+                let change;
+                
+                if (isDaily) {
+                    // Daily: smaller, more frequent movements
+                    change = (Math.random() - 0.5) * stock.volatility * 0.1; // 10% of volatility per day
+                } else {
+                    // Yearly: larger movements
+                    change = (Math.random() - 0.5) * stock.volatility;
+                }
+                
+                // Apply event impacts
+                if (event) {
+                    if (event.impact[stock.sector]) {
+                        change += event.impact[stock.sector] * (isDaily ? 0.1 : 1); // Events have less impact daily
+                    }
+                    if (event.impact.all) {
+                        change += event.impact.all * (isDaily ? 0.1 : 1);
+                    }
+                }
+
+                // Normal market movement
+                if (!isDaily) {
+                    change += (Math.random() - 0.5) * 0.1;
+                }
+
+                // Apply volatility reduction perk
+                if (gameState.perks.volatilityReduction) {
+                    change *= 0.8; // 20% reduction in volatility
+                }
+
+                gameState.stockPrices[stock.ticker] = Math.max(0.01, gameState.stockPrices[stock.ticker] * (1 + change));
+            });
+
+            // Clear event after applying
+            gameState.currentEvent = null;
+        }
+
+        function checkAchievements() {
+            // Diversification
+            const sectors = new Set(Object.values(gameState.portfolio).map(p => p.sector));
+            if (sectors.size >= 5 && !gameState.achievements.diversification) {
+                gameState.achievements.diversification = true;
+                addLogEntry(`[YEAR ${gameState.year}] ACHIEVEMENT UNLOCKED: Diversification Master!`);
+                unlockPerk('volatilityReduction');
+            }
+
+            // Beat S&P 500
+            const performance = ((gameState.netWorth - gameState.sp500Value) / gameState.sp500Value);
+            if (performance >= 0.10 && !gameState.achievements.beatSp500) {
+                gameState.achievements.beatSp500 = true;
+                addLogEntry(`[YEAR ${gameState.year}] ACHIEVEMENT UNLOCKED: Market Beater!`);
+                unlockPerk('insiderTrading');
+            }
+
+            // Millionaire
+            if (gameState.netWorth >= 2000000 && !gameState.achievements.millionaire) {
+                gameState.achievements.millionaire = true;
+                addLogEntry(`[YEAR ${gameState.year}] ACHIEVEMENT UNLOCKED: Millionaire!`);
+                unlockPerk('taxBreak');
+            }
+
+            // HODL
+            Object.entries(gameState.portfolio).forEach(([ticker, position]) => {
+                if (gameState.year - position.purchaseYear >= 10 && !gameState.achievements.hodl) {
+                    gameState.achievements.hodl = true;
+                    addLogEntry(`[YEAR ${gameState.year}] ACHIEVEMENT UNLOCKED: HODL Trophy!`);
+                    unlockPerk('dividendBoost');
+                }
+            });
+
+            // Crypto King
+            let cryptoValue = 0;
+            Object.entries(gameState.portfolio).forEach(([ticker, position]) => {
+                const stock = stockDatabase.find(s => s.ticker === ticker);
+                if (stock && stock.sector === 'Crypto') {
+                    cryptoValue += position.shares * gameState.stockPrices[ticker];
+                }
+            });
+            if (cryptoValue >= 100000 && !gameState.achievements.cryptoKing) {
+                gameState.achievements.cryptoKing = true;
+                addLogEntry(`[YEAR ${gameState.year}] ACHIEVEMENT UNLOCKED: Crypto King!`);
+            }
+        }
+
+        function checkPerks() {
+            // Unlock perks based on game progress
+            if (gameState.year >= 5 && !gameState.perks.earlyWarning) {
+                unlockPerk('earlyWarning');
+            }
+            if (gameState.netWorth >= 5000000 && !gameState.perks.marketMaker) {
+                unlockPerk('marketMaker');
+            }
+        }
+
+        function unlockPerk(perkName) {
+            if (!gameState.perks[perkName]) {
+                gameState.perks[perkName] = true;
+                addLogEntry(`[YEAR ${gameState.year}] PERK UNLOCKED: ${getPerkName(perkName)}!`);
+            }
+        }
+
+        function getPerkName(key) {
+            const names = {
+                insiderTrading: 'Insider Trading',
+                taxBreak: 'Tax Break',
+                dividendBoost: 'Dividend Boost',
+                volatilityReduction: 'Volatility Reduction',
+                earlyWarning: 'Early Warning System',
+                marketMaker: 'Market Maker'
+            };
+            return names[key] || key;
+        }
+
+        function viewPerks() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Unlockable Perks</h2>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="display: grid; gap: 1rem;">
+                        ${Object.entries(gameState.perks).map(([key, unlocked]) => `
+                            <div class="achievement ${unlocked ? 'unlocked' : 'locked'}" style="padding: 1rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.5rem;">
+                                            ${getPerkName(key)}
+                                        </div>
+                                        <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                                            ${getPerkDescription(key)}
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 2rem;">
+                                        ${unlocked ? '✅' : '🔒'}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function getPerkDescription(key) {
+            const descriptions = {
+                insiderTrading: 'Get advance notice of major market events (24 hours early)',
+                taxBreak: 'Reduce capital gains tax by 25%',
+                dividendBoost: 'Receive 2x dividends from all holdings',
+                volatilityReduction: 'Reduce portfolio volatility by 20%',
+                earlyWarning: 'Get warnings before major market crashes',
+                marketMaker: 'Buy and sell stocks with 0.5% better prices'
+            };
+            return descriptions[key] || 'Unknown perk';
+        }
+
+        // Chart data history
+        const chartHistory = {
+            portfolio: [],
+            sp500: [],
+            years: []
+        };
+
+        function drawCharts() {
+            const canvas = document.getElementById('trendsCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.parentElement.clientWidth;
+            const height = canvas.parentElement.clientHeight;
+            canvas.width = width;
+            canvas.height = height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Use market trends data (daily) if available, otherwise use yearly
+            const dataPoints = gameState.marketTrends.length > 0 ? gameState.marketTrends : 
+                chartHistory.portfolio.map((val, i) => ({
+                    day: i,
+                    year: chartHistory.years[i] || gameState.year,
+                    portfolio: val,
+                    sp500: chartHistory.sp500[i] || gameState.sp500Value
+                }));
+
+            if (dataPoints.length < 2) {
+                // Draw placeholder
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.font = '14px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('Market data will appear as days advance', width / 2, height / 2);
+                return;
+            }
+
+            // Find min/max for scaling
+            const portfolioValues = dataPoints.map(d => d.portfolio);
+            const sp500Values = dataPoints.map(d => d.sp500);
+            const allValues = [...portfolioValues, ...sp500Values];
+            const min = Math.min(...allValues);
+            const max = Math.max(...allValues);
+            const range = max - min || 1;
+            const padding = 50;
+
+            // Draw grid
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (height - 2 * padding) * (1 - i / 5);
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+                
+                // Grid labels
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.font = '10px Inter';
+                ctx.textAlign = 'right';
+                const value = min + (range * (1 - i / 5));
+                ctx.fillText(formatMoney(value), padding - 5, y + 4);
+            }
+
+            // Draw S&P 500 line
+            ctx.strokeStyle = '#ff4444';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            sp500Values.forEach((value, i) => {
+                const x = padding + (width - 2 * padding) * (i / (sp500Values.length - 1));
+                const y = height - padding - ((value - min) / range) * (height - 2 * padding);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Draw Portfolio line
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            portfolioValues.forEach((value, i) => {
+                const x = padding + (width - 2 * padding) * (i / (portfolioValues.length - 1));
+                const y = height - padding - ((value - min) / range) * (height - 2 * padding);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Draw labels
+            ctx.fillStyle = '#ff4444';
+            ctx.font = '12px Inter';
+            ctx.textAlign = 'left';
+            ctx.fillText('S&P 500', width - 120, 20);
+            ctx.fillStyle = '#00ff88';
+            ctx.fillText('Portfolio', width - 120, 35);
+        }
+
+        function updateSectorChart() {
+            const chart = document.getElementById('sectorChart');
+            const sectors = {};
+            
+            Object.entries(gameState.portfolio).forEach(([ticker, position]) => {
+                const stock = stockDatabase.find(s => s.ticker === ticker);
+                if (stock) {
+                    const value = position.shares * gameState.stockPrices[ticker];
+                    sectors[stock.sector] = (sectors[stock.sector] || 0) + value;
+                }
+            });
+
+            const total = Object.values(sectors).reduce((a, b) => a + b, 0);
+            if (total === 0) {
+                chart.innerHTML = '<div style="color: var(--text-secondary);">No positions yet</div>';
+                return;
+            }
+
+            let html = '<div style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">';
+            Object.entries(sectors)
+                .sort((a, b) => b[1] - a[1])
+                .forEach(([sector, value]) => {
+                    const percent = (value / total * 100).toFixed(1);
+                    html += `
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>${sector}</span>
+                            <div style="flex: 1; margin: 0 1rem;">
+                                <div style="background: var(--darker-bg); height: 20px; border-radius: 10px; overflow: hidden;">
+                                    <div style="background: var(--accent-blue); height: 100%; width: ${percent}%;"></div>
+                                </div>
+                            </div>
+                            <span style="font-weight: 600;">${percent}%</span>
+                        </div>
+                    `;
+                });
+            html += '</div>';
+            chart.innerHTML = html;
+        }
+
+        // Make functions globally accessible
+        window.advanceDay = advanceDay;
+        window.advanceWeek = advanceWeek;
+        window.endYear = endYear;
+        window.openBuyModal = openBuyModal;
+        window.closeBuyModal = closeBuyModal;
+        window.openSellModal = openSellModal;
+        window.closeSellModal = closeSellModal;
+        window.executeBuy = executeBuy;
+        window.executeSell = executeSell;
+        window.investCash = investCash;
+        window.rebalancePortfolio = rebalancePortfolio;
+        window.viewHoldings = viewHoldings;
+        window.viewPerks = viewPerks;
+
+        // Initialize on load
+        window.addEventListener('load', function() {
+            try {
+                initGame();
+            } catch (error) {
+                console.error('Error loading game:', error);
+                alert('Error loading game. Please refresh the page.');
+            }
+        });
+        
+        // Also try DOMContentLoaded as fallback
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                try {
+                    if (typeof initGame === 'function') {
+                        initGame();
+                    }
+                } catch (error) {
+                        console.error('Error in DOMContentLoaded:', error);
+                    }
+            });
+        }
+    </script>
+</body>
+</html>
